@@ -47,23 +47,27 @@
     };
 
     function parseTime(text) {
+      if (!text) return 0;
       text = text.toLowerCase().replace(/\s+/g, "");
       let hours = 0, minutes = 0;
       const hMatch = text.match(/(\d+)h/);
       const mMatch = text.match(/(\d+)m/);
       if (hMatch) hours = parseInt(hMatch[1]);
       if (mMatch) minutes = parseInt(mMatch[1]);
-      return hours * 60 + minutes;
+      const total = hours * 60 + minutes;
+      return isNaN(total) ? 0 : total;
     }
 
     function formatTime(totalMinutes) {
+      if (isNaN(totalMinutes) || totalMinutes < 0) totalMinutes = 0;
       const h = Math.floor(totalMinutes / 60);
       const m = totalMinutes % 60;
       return `${h}h ${m}m`;
     }
 
     function getTotal(key) {
-      return parseInt(localStorage.getItem(key) || "0");
+      const v = parseInt(localStorage.getItem(key));
+      return isNaN(v) ? 0 : v;
     }
 
     function setTotal(key, value) {
@@ -75,12 +79,12 @@
       const name = services[key];
       const total = getTotal(key);
       div.innerHTML = `
-        <div class="card">
+        <div class=\"card\">
           <h2>${name}</h2>
-          <input type="text" id="input-${key}" placeholder="Ex: 1h 15m ou 10m" />
-          <button class="action" onclick="addTime('${key}')">Valider</button>
-          <div class="total" id="total-${key}">Total : ${formatTime(total)}</div>
-          <button class="action reset" onclick="resetTime('${key}')">Reset</button>
+          <input type=\"text\" id=\"input-${key}\" placeholder=\"Ex: 1h 15m ou 10m\" />
+          <button class=\"action\" onclick=\"addTime('${key}')\">Valider</button>
+          <div class=\"total\" id=\"total-${key}\">Total : ${formatTime(total)}</div>
+          <button class=\"action reset\" onclick=\"resetTime('${key}')\">Reset</button>
         </div>
       `;
     }
@@ -90,6 +94,10 @@
       const value = input.value.trim();
       if (!value) return;
       const minutes = parseTime(value);
+      if (minutes === 0) {
+        alert("Format invalide. Exemple: 1h 15m, 10m ou 2h");
+        return;
+      }
       const total = getTotal(key) + minutes;
       setTotal(key, total);
       document.getElementById(`total-${key}`).innerText = "Total : " + formatTime(total);
